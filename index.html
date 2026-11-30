@@ -3,233 +3,340 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>我的宁静空间</title>
+<title>宁静空间 · 星图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--glass:rgba(12,18,40,.72);--line:rgba(150,180,255,.16);--text:#e8ecff;--dim:#8f9bc4;--accent:#8fb4ff}
+:root{
+  --ink:#04060d; --paper:rgba(9,11,22,.86); --gold:#d8c08f; --gold-dim:rgba(216,192,143,.38); --hair:rgba(216,192,143,.18);
+  --text:#ece6d8; --mute:#8d8a80; --serif:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC","SimSun",serif;
+  --latin:"Cormorant Garamond","Times New Roman",serif;
+}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#02040b;color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-canvas{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:0;outline:none}
+canvas{position:fixed;inset:0;display:block;cursor:grab;touch-action:none;animation:dawn 2.6s ease-out both}
 canvas.drag{cursor:grabbing}canvas.hover{cursor:pointer}
-button,input,select,textarea{font:inherit;color:inherit}
-header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-  padding:14px 18px;pointer-events:none;z-index:2}
+@keyframes dawn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+@keyframes rise{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* header */
+header{position:fixed;inset:0 0 auto 0;z-index:2;display:flex;align-items:flex-end;gap:40px;padding:26px 36px 0;pointer-events:none;animation:rise 1.4s .6s both}
 header>*{pointer-events:auto}
-h1{margin:0 6px 0 0;font-size:19px;font-weight:400;letter-spacing:.32em;white-space:nowrap;cursor:pointer;
-  text-shadow:0 0 18px rgba(140,180,255,.7)}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(10,16,36,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;font-size:13px;
-  transition:.2s}
-.chip:hover,.chip.on{border-color:var(--c,var(--accent));box-shadow:0 0 14px -2px var(--c,var(--accent))}
-.chip i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
-.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
-#q{width:180px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(10,16,36,.55);outline:none}
-#q:focus{border-color:var(--accent)}
-.btn{white-space:nowrap;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,16,36,.55);cursor:pointer;font-size:13px}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:linear-gradient(135deg,#3b5bdb,#7048e8);border-color:transparent}
-.btn.danger:hover{border-color:#ff6b8a;color:#ff9db0}
-footer{position:fixed;left:18px;bottom:14px;font-size:12px;color:var(--dim);pointer-events:none;letter-spacing:.05em}
-footer a{pointer-events:auto;color:var(--dim);cursor:pointer;text-decoration:underline dotted}
-#panel{position:fixed;top:70px;right:18px;bottom:18px;width:380px;max-width:calc(100vw - 32px);z-index:3;
-  background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  box-shadow:0 0 40px -10px rgba(100,140,255,.35);padding:22px;display:flex;flex-direction:column;gap:12px;
-  transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.brand{cursor:pointer;line-height:1}
+.brand b{display:block;font-weight:300;font-size:24px;letter-spacing:.62em;text-shadow:0 0 24px rgba(255,236,200,.35)}
+.brand small{display:block;margin-top:9px;font:italic 13px var(--latin);letter-spacing:.24em;color:var(--gold-dim)}
+nav{display:flex;gap:26px;padding-bottom:4px}
+nav button{position:relative;cursor:pointer;font-size:14px;letter-spacing:.18em;color:var(--mute);padding:4px 0;transition:color .3s}
+nav button::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);margin-right:8px;vertical-align:middle;opacity:.8}
+nav button::after{content:"";position:absolute;left:12px;right:0;bottom:-3px;height:1px;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+nav button:hover,nav button.on{color:var(--text)}
+nav button.on::after{transform:scaleX(1)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:22px;padding-bottom:2px}
+.search{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--hair);padding:4px 2px;width:200px;transition:border-color .3s}
+.search:focus-within{border-color:var(--gold-dim)}
+.search svg{flex:none;opacity:.5}
+#q{width:100%;font-size:13px;letter-spacing:.08em}
+#q::placeholder{color:var(--mute)}
+.btn{cursor:pointer;font-size:13px;letter-spacing:.2em;padding:7px 16px;border:1px solid var(--gold-dim);color:var(--gold);transition:.3s;white-space:nowrap}
+.btn:hover{background:rgba(216,192,143,.1);border-color:var(--gold);box-shadow:0 0 24px -6px rgba(216,192,143,.6)}
+.btn.ghost{border-color:var(--hair);color:var(--mute)}
+.btn.ghost:hover{color:var(--text)}
+.btn.warn:hover{border-color:#c98a8a;color:#e4b0b0;background:rgba(200,120,120,.08);box-shadow:none}
+
+/* HUD */
+.hud{position:fixed;left:36px;bottom:28px;z-index:2;font:13px var(--latin);letter-spacing:.2em;color:var(--mute);line-height:1.9;pointer-events:none;animation:rise 1.4s 1s both}
+.hud b{font-weight:400;color:var(--gold-dim)}
+.hud a{pointer-events:auto;cursor:pointer;color:var(--mute);border-bottom:1px solid var(--hair);margin-right:14px;font-family:var(--serif);font-size:12px;letter-spacing:.12em}
+.hud a:hover{color:var(--text)}
+.hint{position:fixed;right:36px;bottom:28px;z-index:2;font-size:12px;letter-spacing:.2em;color:var(--mute);opacity:.7;pointer-events:none;animation:rise 1.4s 1.2s both}
+
+/* panel */
+#panel{position:fixed;top:92px;right:0;bottom:0;width:440px;max-width:100vw;z-index:3;background:var(--paper);
+  backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);
+  padding:48px 44px 36px;display:flex;flex-direction:column;
+  transform:translateX(105%);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+#panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(transparent,var(--gold-dim) 20%,var(--gold-dim) 80%,transparent)}
 #panel.open{transform:none}
-#panel .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
-#panel h2{margin:0;font-size:22px;font-weight:500;line-height:1.35;word-break:break-word}
-#panel .body{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.8;font-size:15px;color:#d6dcf5;
-  padding-right:4px}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(143,180,255,.12);color:#b9cbff;cursor:pointer}
-.rel{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:10px}
-.rel a{display:inline-block;margin:4px 8px 0 0;color:#c8d4ff;cursor:pointer}
-.rel a:hover{text-decoration:underline}
-.row{display:flex;gap:8px;justify-content:flex-end}
-.x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:20px;color:var(--dim);cursor:pointer}
-form{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-form label{font-size:12px;color:var(--dim)}
-form input,form select,form textarea{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
-  background:rgba(4,8,22,.6);outline:none}
-form textarea{flex:1;min-height:120px;resize:none;line-height:1.7}
-form input:focus,form textarea:focus,form select:focus{border-color:var(--accent)}
-select option{background:#0b1230}
-@media (max-width:640px){
-  header{padding:10px 12px;gap:8px}
-  h1{font-size:16px}
-  .tools{margin-left:0;width:100%}
-  #q{flex:1;width:auto;min-width:0}
-  #panel{top:auto;left:16px;right:16px;width:auto;height:72vh;bottom:12px}
-  #panel{transform:translateY(calc(100% + 30px))}
-  footer{display:none}
+#panel>*{opacity:0;transform:translateY(10px);transition:.6s cubic-bezier(.16,1,.3,1)}
+#panel.open>*{opacity:1;transform:none}
+#panel.open>:nth-child(2){transition-delay:.1s}#panel.open>:nth-child(3){transition-delay:.16s}
+#panel.open>:nth-child(4){transition-delay:.22s}#panel.open>:nth-child(5){transition-delay:.28s}#panel.open>:nth-child(n+6){transition-delay:.34s}
+.x{position:absolute;top:18px;right:34px;cursor:pointer;color:var(--mute);font:300 26px/1 var(--latin);transition:.3s}
+.x:hover{color:var(--text);transform:rotate(90deg)}
+.kicker{display:flex;align-items:center;gap:12px;font:italic 14px var(--latin);letter-spacing:.2em;color:var(--mute)}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.kicker span{color:var(--c);font:13px var(--serif);font-style:normal;letter-spacing:.3em}
+#panel h2{margin:18px 0 0;font-weight:400;font-size:28px;line-height:1.45;letter-spacing:.06em;word-break:break-word}
+.rule{height:1px;margin:24px 0;background:linear-gradient(90deg,var(--gold-dim),transparent)}
+.body{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:15.5px;line-height:2.1;letter-spacing:.04em;color:#d9d3c5;font-weight:300;
+  margin-right:-14px;padding-right:14px;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+.tags{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.tag{cursor:pointer;font-size:12px;letter-spacing:.12em;color:var(--gold-dim);transition:color .3s}
+.tag:hover{color:var(--gold)}
+.near{margin-top:22px;font-size:12px;letter-spacing:.2em;color:var(--mute)}
+.near div{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.near a{cursor:pointer;color:#bdb6a6;letter-spacing:.06em;font-size:13px;transition:color .3s}
+.near a::before{content:"✧ ";color:var(--gold-dim)}
+.near a:hover{color:var(--text)}
+.actions{display:flex;gap:12px;justify-content:flex-end;margin-top:26px}
+
+form{display:contents}
+.field{display:block;margin-bottom:20px}
+.field span{display:block;font-size:11px;letter-spacing:.3em;color:var(--mute);margin-bottom:8px}
+.field input,.field select,.field textarea{width:100%;border-bottom:1px solid var(--hair);padding:6px 0;font-size:15px;letter-spacing:.04em;transition:border-color .3s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold-dim)}
+.field input.title{font-size:24px;font-weight:400}
+.field.grow{flex:1;display:flex;flex-direction:column;min-height:0;margin:0}
+.field textarea{flex:1;resize:none;line-height:2;border:1px solid var(--hair);padding:12px 14px;font-weight:300}
+.cats{display:flex;flex-wrap:wrap;gap:8px 16px}
+.cats label{cursor:pointer;font-size:13px;letter-spacing:.12em;color:var(--mute)}
+.cats input{display:none}
+.cats input:checked+b{color:var(--c);text-shadow:0 0 10px var(--c)}
+.cats b{font-weight:400;transition:.3s}
+
+@media (max-width:760px){
+  header{flex-wrap:wrap;gap:14px;padding:18px 18px 0;align-items:center}
+  .brand b{font-size:19px}
+  nav{order:3;width:100%;overflow-x:auto;gap:20px;scrollbar-width:none;padding-bottom:6px}
+  nav button{flex:none}
+  .tools{gap:12px}
+  .search{width:120px}
+  .hint{display:none}
+  .hud{left:18px;bottom:16px}
+  #panel{top:auto;height:78vh;width:100%;padding:56px 24px 24px;transform:translateY(105%)}
+  #panel::before{left:0;right:0;top:0;bottom:auto;width:auto;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+  .x{top:16px;right:20px}
 }
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <header>
-  <h1 id="home" title="回到全景">我的宁静空间</h1>
+  <div class="brand" id="home" title="回到全景"><b>宁静空间</b><small>a personal atlas of thoughts</small></div>
   <nav id="nav"></nav>
   <div class="tools">
-    <input id="q" placeholder="搜索星辰…  回车跳转" autocomplete="off">
-    <button class="btn primary" id="add">＋ 点亮新星</button>
+    <label class="search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" placeholder="寻一颗星" autocomplete="off"></label>
+    <button class="btn" id="add">点亮新星</button>
   </div>
 </header>
 <aside id="panel"></aside>
-<footer><span id="stat"></span> · 拖动漫游 · 滚轮/双指缩放 · 点击星星打开 ·
-  <a id="exp">导出备份</a> · <a id="imp">导入</a><input type="file" id="file" accept=".json" hidden></footer>
+<div class="hud"><div id="coord"></div><div id="stat"></div><div><a id="exp">导出备份</a><a id="imp">导入</a></div></div>
+<div class="hint">拖动漫游 · 滚轮缩放 · 轻触星辰</div>
+<input type="file" id="file" accept=".json" hidden>
 
 <script>
+const SERIF='"Noto Serif SC","Songti SC","STSong","Source Han Serif SC","SimSun",serif';
 const CATS=[
-  {id:'read', name:'读书',  color:'#7fb2ff'},
-  {id:'music',name:'听歌',  color:'#c58bff'},
-  {id:'plan', name:'计划',  color:'#5ee0c2'},
-  {id:'memo', name:'备忘录',color:'#ffd27a'},
-  {id:'diary',name:'日记',  color:'#ff9db8'},
-  {id:'money',name:'记账',  color:'#a5e07a'},
-  {id:'work', name:'工作',  color:'#6fd3ff'},
-  {id:'idea', name:'灵感',  color:'#ffb07a'},
+  {id:'read', name:'读书',  lat:'Liber',    color:'#a9c6ff'},
+  {id:'music',name:'听歌',  lat:'Cantus',   color:'#cbb8ff'},
+  {id:'plan', name:'计划',  lat:'Consilium',color:'#9fe6d4'},
+  {id:'memo', name:'备忘',  lat:'Memoria',  color:'#ffe3ad'},
+  {id:'diary',name:'日记',  lat:'Dies',     color:'#ffbccb'},
+  {id:'money',name:'记账',  lat:'Ratio',    color:'#cfe8a8'},
+  {id:'work', name:'工作',  lat:'Opus',     color:'#9fd8ff'},
+  {id:'idea', name:'灵感',  lat:'Idea',     color:'#ffcca0'},
 ];
 const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
-CATS.forEach((c,i)=>{const a=i/CATS.length*Math.PI*2-Math.PI/2, r=560; c.x=Math.cos(a)*r*1.3; c.y=Math.sin(a)*r});
+CATS.forEach((c,i)=>{const a=i/CATS.length*Math.PI*2-Math.PI/2,r=560;c.x=Math.cos(a)*r*1.3;c.y=Math.sin(a)*r});
 
 const SEED=[
  ['read','《被讨厌的勇气》摘抄','所有的烦恼都来自人际关系。\n\n课题分离：分清什么是自己的课题，什么是别人的课题，不去干涉别人的课题，也不让别人干涉自己的。','心理,摘抄'],
  ['read','生活最好的状态','生活最好的状态，是平静且有方向。\n不慌不忙，不急不躁，慢慢变好。','摘抄'],
- ['read','书单 · 年内','- 《置身事内》\n- 《人类简史》\n- 《活着》\n- 《原则》\n- 《小王子》（重读）','书单'],
- ['read','第一章读后感','开篇节奏很慢，但人物铺垫得很扎实。记住一句：你若盛开，清风自来。','读后感'],
- ['music','深夜循环','适合写东西时听的歌单：\n- 钢琴轻音乐\n- Lo-fi beats\n- 雨声白噪音','歌单'],
- ['music','今天单曲循环','一首老歌，副歌出来的那一刻突然很想家。','心情'],
- ['music','想学的乐器','尤克里里 → 先学 C、Am、F、G 四个和弦。','爱好,计划'],
- ['plan','本月目标','1. 每天阅读 30 分钟\n2. 每周运动 3 次\n3. 完成个人空间的搭建\n4. 早睡：23:30 前','月度'],
- ['plan','年度愿望清单','- 一次长途旅行\n- 学会游泳\n- 读完 24 本书\n- 存下一笔应急金','年度'],
- ['plan','周计划模板','周一：复盘上周 / 列本周重点\n周三：中期检查\n周五：整理笔记\n周日：休息，不做计划','模板'],
- ['memo','待办提醒','- 采购生活用品\n- 交水电费\n- 给妈妈打电话','待办'],
- ['memo','常用地址','快递收件地址、公司地址、家里 Wi-Fi 名称……（自己补充）','信息'],
+ ['read','书单 · 年内','《置身事内》\n《人类简史》\n《活着》\n《原则》\n《小王子》（重读）','书单'],
+ ['read','第一章读后感','开篇节奏很慢，但人物铺垫得很扎实。\n记住一句：你若盛开，清风自来。','读后感'],
+ ['music','深夜循环','适合写东西时听的：\n钢琴轻音乐 · Lo-fi · 雨声白噪音','歌单'],
+ ['music','今天单曲循环','一首老歌，副歌出来的那一刻，突然很想家。','心情'],
+ ['music','想学的乐器','尤克里里。先学 C、Am、F、G 四个和弦。','爱好'],
+ ['plan','本月目标','一、每天阅读三十分钟\n二、每周运动三次\n三、完成个人空间的搭建\n四、二十三点半之前睡觉','月度'],
+ ['plan','年度愿望清单','一次长途旅行\n学会游泳\n读完二十四本书\n存下一笔应急金','年度'],
+ ['plan','周计划','周一　复盘上周，列本周重点\n周三　中期检查\n周五　整理笔记\n周日　休息，不做计划','模板'],
+ ['memo','待办','采购生活用品\n交水电费\n给妈妈打电话','待办'],
  ['memo','采购清单','牛奶、鸡蛋、燕麦、洗衣液、绿植营养液','待办,生活'],
- ['diary','秋天的傍晚','下班路上的晚霞很好看，停下来拍了一张。原来慢下来，才看得见这些。','心情'],
- ['diary','今日观察','楼下的猫又胖了。咖啡店换了新的手冲豆子，偏酸，不太喜欢。','日常'],
+ ['memo','常用信息','快递地址、公司地址、家里 Wi-Fi……（自己补充）','信息'],
+ ['diary','秋天的傍晚','下班路上的晚霞很好看，停下来拍了一张。\n原来慢下来，才看得见这些。','心情'],
+ ['diary','今日观察','楼下的猫又胖了。\n咖啡店换了新的手冲豆子，偏酸，不太喜欢。','日常'],
  ['diary','小确幸','整理好了书桌，台灯一开，整个人都安静下来。','心情'],
- ['money','十一月账单','房租 3000\n餐饮 1450\n交通 320\n书籍 180\n娱乐 260\n——\n合计 5210','月账'],
- ['money','储蓄计划','每月工资到账先存 20%，剩下的再花。\n应急金目标：6 个月生活费。','理财'],
- ['work','项目思路','个人空间 v2：\n- 星空可视化所有笔记\n- 按星座分类\n- 搜索与标签联动','项目'],
- ['work','会议纪要模板','背景 / 结论 / 待办（负责人 + 截止时间）','模板'],
- ['work','常用快捷键','Ctrl+Shift+P 命令面板\nCtrl+P 快速打开文件\nAlt+↑/↓ 移动行','效率'],
- ['idea','灵感记录','把每一篇笔记做成一颗星，相关的连成星座——知识就是自己的夜空。','项目,灵感'],
+ ['money','十一月账单','房租　3000\n餐饮　1450\n交通　 320\n书籍　 180\n娱乐　 260\n——————\n合计　5210','月账'],
+ ['money','储蓄计划','工资到账先存两成，剩下的再花。\n应急金目标：六个月生活费。','理财'],
+ ['work','项目思路','个人空间第二版：\n每篇笔记是一颗星，同类连成星座；\n搜索与标签联动。','项目'],
+ ['work','会议纪要模板','背景 / 结论 / 待办（负责人与截止时间）','模板'],
+ ['work','常用快捷键','Ctrl+Shift+P　命令面板\nCtrl+P　快速打开文件\nAlt+↑/↓　移动行','效率'],
+ ['idea','灵感','把每一篇笔记做成一颗星，相关的连成星座——知识，就是自己的夜空。','项目'],
  ['idea','一句话','你若盛开，清风自来。','摘抄'],
  ['idea','想写的文章','《一个人的周末仪式感》','写作'],
 ];
 
-/* ---------- storage ---------- */
+/* ---------- data ---------- */
 const KEY='starspace.v1';
 let notes=load();
 function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(d)) return d}catch(e){}
-  const t0=Date.now(); const out=[];
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))return d}catch(e){}
+  const t0=Date.now(),out=[];
   SEED.forEach(([cat,title,content,tags],i)=>{const n={id:uid(),cat,title,content,tags:tags.split(','),t:t0-(SEED.length-i)*864e5};place(n,out);out.push(n)});
   return out;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){alert('保存失败：浏览器存储不可用，请及时导出备份。')}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function place(n,list){ // best-of-N: farthest from neighbours, within the constellation's area
-  const c=catOf(n.cat),same=list.filter(m=>m.cat===n.cat); let best=null,bd=-1;
+function place(n,list){ // best-of-N: farthest from its siblings, inside the constellation's area
+  const c=catOf(n.cat),same=list.filter(m=>m.cat===n.cat);let best,bd=-1;
   for(let k=0;k<24;k++){const a=Math.random()*Math.PI*2,r=40+Math.random()*170,x=c.x+Math.cos(a)*r*1.2,y=c.y+Math.sin(a)*r;
-    const d=same.reduce((m,o)=>Math.min(m,Math.hypot(o.x-x,o.y-y)),1e9); if(d>bd){bd=d;best=[x,y]}}
+    const d=same.reduce((m,o)=>Math.min(m,Math.hypot(o.x-x,o.y-y)),1e9);if(d>bd){bd=d;best=[x,y]}}
   n.x=best[0];n.y=best[1];
 }
 let edges=[];
 function rebuild(){ // each star links to its nearest earlier star in the same constellation -> a tree
   edges=[];
-  CATS.forEach(c=>{const s=notes.filter(n=>n.cat===c.id).sort((a,b)=>a.t-b.t);
-    s.forEach((n,i)=>{if(!i)return;let b=s[0],bd=1e9;for(let j=0;j<i;j++){const d=Math.hypot(s[j].x-n.x,s[j].y-n.y);if(d<bd){bd=d;b=s[j]}}edges.push([b,n,c.color])})});
-  document.getElementById('stat').textContent=`共 ${notes.length} 颗星 · ${CATS.length} 个星座`;
-  notes.forEach(n=>{n.r=2.2+Math.min(3.2,Math.sqrt((n.content||'').length)/7);n.ph=n.ph??Math.random()*6.28});
+  CATS.forEach(c=>{const s=notes.filter(n=>n.cat===c.id).sort((a,b)=>a.t-b.t);c.n=s.length;
+    s.forEach((n,i)=>{if(!i)return;let b=s[0],bd=1e9;for(let j=0;j<i;j++){const d=Math.hypot(s[j].x-n.x,s[j].y-n.y);if(d<bd){bd=d;b=s[j]}}edges.push([b,n,c])})});
+  notes.forEach(n=>{n.r=1.6+Math.min(2.6,Math.sqrt((n.content||'').length)/7);n.ph??=Math.random()*6.28});
+  $('stat').textContent=`${notes.length} stellae · ${CATS.length} constellationes`;
 }
 
-/* ---------- canvas ---------- */
-const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
-let W,H,dpr,bg;
+/* ---------- sky ---------- */
+const $=id=>document.getElementById(id);
+const cv=$('sky'),ctx=cv.getContext('2d');
+let W,H,dpr,bg,milky;
 const cam={x:0,y:0,z:1},tgt={on:false,x:0,y:0,z:1};
-const dust=Array.from({length:900},()=>({x:Math.random(),y:Math.random(),r:Math.random()**3*1.6+.25,p:Math.random()*6.28,s:.5+Math.random()*2,d:.2+Math.random()*.8}));
+const rand=(a,b)=>a+Math.random()*(b-a),gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
+const rgba=(hex,a)=>{const v=parseInt(hex.slice(1),16);return`rgba(${v>>16},${v>>8&255},${v&255},${a})`};
+// background star field, 3 depths, with real star tints
+const TINTS=['#ffffff','#ffffff','#dfe8ff','#c8d8ff','#fff2dc','#ffe0b8'];
+const field=Array.from({length:1100},()=>({x:Math.random(),y:Math.random(),d:[.15,.35,.7][Math.random()*3|0],r:Math.random()**4*1.7+.3,
+  p:Math.random()*6.28,s:rand(.4,2.2),c:TINTS[Math.random()*TINTS.length|0]}));
+const cdust=CATS.flatMap(c=>Array.from({length:90},()=>{const a=Math.random()*6.28,r=Math.abs(gauss())*120;return{x:c.x+Math.cos(a)*r*1.25,y:c.y+Math.sin(a)*r,r:rand(.3,1.3),p:Math.random()*6.28,c:c.color}}));
 const sprites={};
-const cdust=CATS.flatMap(c=>Array.from({length:70},()=>{const a=Math.random()*6.28,r=Math.random()**.7*260;return{x:c.x+Math.cos(a)*r*1.2,y:c.y+Math.sin(a)*r,r:Math.random()*1.3+.3,p:Math.random()*6.28,c:c.color}}));
-function rgba(hex,a){const v=parseInt(hex.slice(1),16);return`rgba(${v>>16},${v>>8&255},${v&255},${a})`}
-function sprite(color){
-  if(sprites[color])return sprites[color];
-  const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),gr=g.createRadialGradient(48,48,0,48,48,48);
-  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.08,'rgba(255,255,255,.95)');gr.addColorStop(.16,rgba(color,.8));
-  gr.addColorStop(.4,rgba(color,.18));gr.addColorStop(1,rgba(color,0));g.fillStyle=gr;g.fillRect(0,0,96,96);
-  return sprites[color]=c;
+function sprite(col){
+  if(sprites[col])return sprites[col];
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.05,'rgba(255,255,255,.9)');gr.addColorStop(.12,rgba(col,.55));
+  gr.addColorStop(.3,rgba(col,.12));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128);
+  return sprites[col]=c;
 }
 function resize(){
   dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
   bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext('2d');
-  const l=g.createLinearGradient(0,0,0,H);l.addColorStop(0,'#030614');l.addColorStop(.6,'#060a22');l.addColorStop(1,'#0a0a24');
-  g.fillStyle=l;g.fillRect(0,0,W,H);
-  [[.2,.75,'#5b2a9e',.22],[.85,.25,'#1f4fa8',.2],[.6,.95,'#0f6b78',.14]].forEach(([x,y,c,a])=>{
-    const r=Math.max(W,H)*.6,gr=g.createRadialGradient(x*W,y*H,0,x*W,y*H,r);gr.addColorStop(0,rgba(c,a));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;g.fillRect(0,0,W,H)});
+  let l=g.createLinearGradient(0,0,W*.3,H);l.addColorStop(0,'#03050c');l.addColorStop(.55,'#060915');l.addColorStop(1,'#0b0a16');g.fillStyle=l;g.fillRect(0,0,W,H);
+  [[.12,.9,'#3a2350',.35],[.92,.08,'#1b2f5a',.32],[.7,.75,'#2a1f3d',.18]].forEach(([x,y,c,a])=>{const r=Math.max(W,H)*.7,gr=g.createRadialGradient(x*W,y*H,0,x*W,y*H,r);
+    gr.addColorStop(0,rgba(c,a));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;g.fillRect(0,0,W,H)});
+  milky=makeMilky();
 }
-function fitAll(){ // frame every star + label, below the header
+function makeMilky(){ // procedural galactic band: soft clouds + dense dust + dark lanes
+  const w=Math.ceil(W*1.6),h=Math.ceil(H*1.6),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  const ang=-.52,ca=Math.cos(ang),sa=Math.sin(ang),L=Math.hypot(w,h),S=Math.min(w,h);
+  const at=(t,o)=>[w/2+ca*t-sa*o,h/2+sa*t+ca*o],wave=t=>Math.sin(t/L*5)*S*.04;
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<340;i++){const t=rand(-.55,.55)*L,[x,y]=at(t,wave(t)+gauss()*S*.06),r=rand(30,170)*S/900,warm=Math.random()<.45;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,warm?'rgba(255,214,180,.05)':'rgba(150,175,255,.05)');gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  for(let i=0;i<7000;i++){const t=rand(-.55,.55)*L,[x,y]=at(t,wave(t)+gauss()*S*.075),r=Math.random()**3*1.3+.25;
+    g.fillStyle=`rgba(${Math.random()<.3?'255,230,205':'225,232,255'},${rand(.15,.75)})`;g.fillRect(x,y,r,r)}
+  g.globalCompositeOperation='destination-out';
+  for(let i=0;i<320;i++){const t=rand(-.5,.5)*L,[x,y]=at(t,wave(t)+gauss()*S*.014+S*.008),r=rand(6,26)*S/900;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  return c;
+}
+const LBL=228;
+function fitAll(){ // frame every star and label below the header
   const xs=notes.map(n=>n.x).concat(CATS.map(c=>c.x)),ys=notes.map(n=>n.y).concat(CATS.map(c=>c.y-LBL));
-  const x0=Math.min(...xs)-60,x1=Math.max(...xs)+60,y0=Math.min(...ys)-40,y1=Math.max(...ys)+60,top=document.querySelector('header').offsetHeight;
-  tgt.on=true;tgt.z=clampZ(Math.min(W/(x1-x0),(H-top-30)/(y1-y0)));tgt.x=(x0+x1)/2;tgt.y=(y0+y1)/2-(top-30)/2/tgt.z}
-const LBL=230;
+  const x0=Math.min(...xs)-90,x1=Math.max(...xs)+90,y0=Math.min(...ys)-40,y1=Math.max(...ys)+70,top=document.querySelector('header').offsetHeight+10;
+  tgt.on=true;tgt.z=clampZ(Math.min(W/(x1-x0),(H-top-50)/(y1-y0)));tgt.x=(x0+x1)/2;tgt.y=(y0+y1)/2-(top-50)/2/tgt.z;
+}
 const w2s=(x,y)=>[(x-cam.x)*cam.z+W/2,(y-cam.y)*cam.z+H/2];
 const s2w=(x,y)=>[(x-W/2)/cam.z+cam.x,(y-H/2)/cam.z+cam.y];
 const clampZ=z=>Math.max(.15,Math.min(4,z));
+const clip=(s,k)=>s.length>k?s.slice(0,k)+'…':s;
 
 let hover=null,sel=null,match=null,meteors=[];
 function frame(t){
-  if(tgt.on){for(const k of['x','y','z'])cam[k]+=(tgt[k]-cam[k])*.08;
-    if(Math.abs(tgt.x-cam.x)<.5&&Math.abs(tgt.y-cam.y)<.5&&Math.abs(tgt.z-cam.z)<.002)tgt.on=false}
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(bg,0,0,W,H);
-  const s=t/1000;
-  // parallax dust
-  for(const d of dust){
-    let x=(d.x*W-cam.x*cam.z*d.d*.06)%W,y=(d.y*H-cam.y*cam.z*d.d*.06)%H;if(x<0)x+=W;if(y<0)y+=H;
-    ctx.globalAlpha=(.35+.65*(.5+.5*Math.sin(s*d.s+d.p)))*d.d;ctx.fillStyle='#dfe6ff';
-    ctx.fillRect(x,y,d.r,d.r)}
-  ctx.globalAlpha=1;
-  // constellation nebulae
+  if(tgt.on){for(const k of['x','y','z'])cam[k]+=(tgt[k]-cam[k])*.07;
+    if(Math.abs(tgt.x-cam.x)<.3&&Math.abs(tgt.y-cam.y)<.3&&Math.abs(tgt.z-cam.z)<.001)tgt.on=false}
+  const s=t/1000,Z=cam.z;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(bg,0,0,W,H);
   ctx.globalCompositeOperation='lighter';
-  for(const c of CATS){const[x,y]=w2s(c.x,c.y),r=300*cam.z;if(x<-r||y<-r||x>W+r||y>H+r)continue;
-    const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c.color,.13));g.addColorStop(1,rgba(c.color,0));
-    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
-  for(const d of cdust){const[x,y]=w2s(d.x,d.y);if(x<0||y<0||x>W||y>H)continue;ctx.globalAlpha=.25+.35*(.5+.5*Math.sin(s*1.3+d.p));
-    ctx.fillStyle=d.c;ctx.fillRect(x,y,d.r*Math.max(.8,cam.z),d.r*Math.max(.8,cam.z))}
-  ctx.globalAlpha=1;
+  // milky way, slow parallax
+  const mx=-(cam.x*Z*.03)%(W*.3),my=-(cam.y*Z*.03)%(H*.3);ctx.globalAlpha=.9;ctx.drawImage(milky,-W*.3+mx,-H*.3+my);
+  // star field
+  for(const d of field){let x=(d.x*W-cam.x*Z*d.d*.05)%W,y=(d.y*H-cam.y*Z*d.d*.05)%H;if(x<0)x+=W;if(y<0)y+=H;
+    ctx.globalAlpha=(.3+.7*(.5+.5*Math.sin(s*d.s+d.p)))*(.35+d.d);ctx.fillStyle=d.c;ctx.fillRect(x,y,d.r,d.r)}
+  // celestial grid (world space)
+  ctx.globalCompositeOperation='source-over';
+  drawGrid();
+  ctx.globalCompositeOperation='lighter';
+  // constellation haze & dust
+  for(const c of CATS){const[x,y]=w2s(c.x,c.y),r=280*Z;if(x<-r||y<-r||x>W+r||y>H+r)continue;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c.color,.075));g.addColorStop(1,rgba(c.color,0));ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+  for(const d of cdust){const[x,y]=w2s(d.x,d.y);if(x<0||y<0||x>W||y>H)continue;const k=Math.max(.7,Z);
+    ctx.globalAlpha=.18+.3*(.5+.5*Math.sin(s*1.1+d.p));ctx.fillStyle=d.c;ctx.fillRect(x,y,d.r*k,d.r*k)}
   // meteors
-  if(Math.random()<.006)meteors.push({x:Math.random()*W,y:Math.random()*H*.5,vx:-6-Math.random()*4,vy:3+Math.random()*2,l:1});
-  meteors=meteors.filter(m=>(m.l-=.012)>0);
-  for(const m of meteors){m.x+=m.vx;m.y+=m.vy;const g=ctx.createLinearGradient(m.x,m.y,m.x-m.vx*14,m.y-m.vy*14);
-    g.addColorStop(0,`rgba(255,255,255,${m.l})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.strokeStyle=g;ctx.lineWidth=1.4;
-    ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx*14,m.y-m.vy*14);ctx.stroke()}
-  // lines
-  ctx.lineWidth=1;
-  for(const[a,b,col]of edges){const[x1,y1]=w2s(a.x,a.y),[x2,y2]=w2s(b.x,b.y);
-    const lit=(sel&&(sel===a||sel===b))||(hover&&(hover===a||hover===b));
-    ctx.strokeStyle=rgba(col,match?.06:lit?.75:.28);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
-  // stars
-  for(const n of notes){const[x,y]=w2s(n.x,n.y);if(x<-60||y<-60||x>W+60||y>H+60)continue;
-    const c=catOf(n.cat),on=!match||match.has(n),tw=.82+.18*Math.sin(s*1.6+n.ph);
-    let r=n.r*Math.max(.7,Math.sqrt(cam.z))*tw*10*(n===hover||n===sel?1.5:1)*(match&&on?1.4:1);
-    ctx.globalAlpha=on?1:.12;ctx.drawImage(sprite(c.color),x-r,y-r,2*r,2*r);
-    if(n===sel){ctx.strokeStyle=rgba(c.color,.6+.4*Math.sin(s*3));ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r*.55+4,0,7);ctx.stroke()}
+  if(Math.random()<.004)meteors.push({x:rand(.2,1.1)*W,y:rand(-.1,.4)*H,vx:-rand(7,11),vy:rand(2.5,4.5),l:1});
+  meteors=meteors.filter(m=>(m.l-=.011)>0);
+  for(const m of meteors){m.x+=m.vx;m.y+=m.vy;const tx=m.x-m.vx*18,ty=m.y-m.vy*18,g=ctx.createLinearGradient(m.x,m.y,tx,ty);
+    g.addColorStop(0,`rgba(255,248,230,${m.l})`);g.addColorStop(1,'rgba(255,248,230,0)');ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke()}
+  // constellation lines, stopped short of each star
+  ctx.globalAlpha=1;ctx.lineWidth=.8;
+  for(const[a,b,c]of edges){let[x1,y1]=w2s(a.x,a.y),[x2,y2]=w2s(b.x,b.y);const L=Math.hypot(x2-x1,y2-y1),gap=Math.min(9,L/3);if(L<1)continue;
+    const ux=(x2-x1)/L,uy=(y2-y1)/L;x1+=ux*gap;y1+=uy*gap;x2-=ux*gap;y2-=uy*gap;
+    const lit=[sel,hover].some(n=>n&&n.cat===c.id);ctx.strokeStyle=rgba(c.color,match?.05:lit?.55:.2);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+  // knowledge stars
+  for(const n of notes){const[x,y]=w2s(n.x,n.y);if(x<-80||y<-80||x>W+80||y>H+80)continue;
+    const c=catOf(n.cat),on=!match||match.has(n),tw=.85+.15*Math.sin(s*1.4+n.ph),focus=n===hover||n===sel;
+    const r=n.r*Math.max(.75,Math.sqrt(Z))*tw*(focus?1.35:1)*(match&&on?1.3:1);
+    ctx.globalAlpha=on?1:.1;const R=r*11;ctx.drawImage(sprite(c.color),x-R,y-R,2*R,2*R);
+    if(n.r>2.6||focus||(match&&on)){ // diffraction spikes on the brighter stars
+      const k=r*(focus?9:6.5)*(.8+.2*Math.sin(s*.9+n.ph));ctx.lineWidth=.7;
+      for(const[dx,dy]of[[1,0],[0,1]]){const g=ctx.createLinearGradient(x-dx*k,y-dy*k,x+dx*k,y+dy*k);
+        g.addColorStop(0,rgba(c.color,0));g.addColorStop(.5,'rgba(255,255,255,.85)');g.addColorStop(1,rgba(c.color,0));ctx.strokeStyle=g;
+        ctx.beginPath();ctx.moveTo(x-dx*k,y-dy*k);ctx.lineTo(x+dx*k,y+dy*k);ctx.stroke()}}
   }
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  // labels
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const c of CATS){const[x,y]=w2s(c.x,c.y-LBL);ctx.font='500 15px "PingFang SC","Noto Sans SC",sans-serif';
-    ctx.fillStyle=rgba(c.color,.85);ctx.shadowColor=c.color;ctx.shadowBlur=12;ctx.fillText(spaced(c.name),x,y);ctx.shadowBlur=0}
-  ctx.font='12px "PingFang SC","Noto Sans SC",sans-serif';
-  for(const n of notes){const show=n===hover||n===sel||(match?match.has(n):cam.z>.85);if(!show)continue;
-    const[x,y]=w2s(n.x,n.y);ctx.fillStyle=n===hover||n===sel?'#fff':'rgba(220,228,255,.7)';ctx.fillText(clip(n.title,16),x,y+n.r*Math.max(.7,Math.sqrt(cam.z))*5+14)}
+  // selection reticle
+  if(sel){const[x,y]=w2s(sel.x,sel.y),R=22+Math.sin(s*2)*1.5;ctx.strokeStyle='rgba(216,192,143,.75)';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.arc(x,y,R,0,6.29);ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(s*.25);
+    for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(R+4,0);ctx.lineTo(R+11,0);ctx.stroke()}ctx.restore()}
+  // constellation names
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(const c of CATS){const[x,y]=w2s(c.x,c.y-LBL);if(x<-200||x>W+200||y<-60||y>H+60)continue;
+    ctx.fillStyle=rgba(c.color,.9);ctx.font=`300 ${Math.round(15+3*Math.min(1,Z))}px ${SERIF}`;ctx.letterSpacing='8px';
+    ctx.shadowColor=rgba(c.color,.6);ctx.shadowBlur=14;ctx.fillText(c.name,x+4,y);ctx.shadowBlur=0;
+    ctx.font='italic 12px "Cormorant Garamond",serif';ctx.letterSpacing='3px';ctx.fillStyle='rgba(216,192,143,.58)';
+    ctx.fillText(`${c.lat.toUpperCase()} · ${toRoman(c.n||0)}`,x+1.5,y+18)}
+  ctx.letterSpacing='0px';
+  // star names
+  ctx.textAlign='left';
+  for(const n of notes){if(n===hover||n===sel)continue;const show=match?match.has(n):Z>.95;if(!show)continue;
+    const[x,y]=w2s(n.x,n.y);ctx.font=`300 12px ${SERIF}`;ctx.fillStyle='rgba(236,230,216,.62)';ctx.fillText(clip(n.title,14),x+10,y-8)}
+  for(const n of[sel,hover])if(n)callout(n);
+  if(t-lastHud>200){lastHud=t;hud()}
   requestAnimationFrame(frame);
 }
-const spaced=s=>s.split('').join(' ');
-const clip=(s,k)=>s.length>k?s.slice(0,k)+'…':s;
-function pick(px,py){let best=null,bd=22;for(const n of notes){const[x,y]=w2s(n.x,n.y),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=n}}return best}
+let lastHud=0;
+function callout(n){ // star-chart annotation: leader line + title + meta
+  const[x,y]=w2s(n.x,n.y),c=catOf(n.cat);ctx.font=`400 14px ${SERIF}`;const label=clip(n.title,18),w=ctx.measureText(label).width;
+  const right=x<W-w-80,sx=right?1:-1,x1=x+sx*18,y1=y-18,x2=x1+sx*(w+14);
+  ctx.strokeStyle='rgba(216,192,143,.6)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x+sx*5,y-5);ctx.lineTo(x1,y1);ctx.lineTo(x2,y1);ctx.stroke();
+  ctx.textAlign=right?'left':'right';ctx.fillStyle='#f3ecdc';ctx.fillText(label,x1+sx*6,y1-7);
+  ctx.font='italic 11px "Cormorant Garamond",serif';ctx.fillStyle=rgba(c.color,.8);ctx.letterSpacing='2px';
+  ctx.fillText(`${c.lat} · ${new Date(n.t).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}`,x1+sx*6,y1+15);ctx.letterSpacing='0px';ctx.textAlign='left';
+}
+function drawGrid(){ // faint planisphere: rings + hour lines around the origin
+  const[ox,oy]=w2s(0,0),Z=cam.z;ctx.lineWidth=.6;ctx.strokeStyle='rgba(216,192,143,.07)';
+  for(let r=300;r<=1500;r+=300){ctx.setLineDash(r%600?[2,6]:[]);ctx.beginPath();ctx.ellipse(ox,oy,r*1.3*Z,r*Z,0,0,6.29);ctx.stroke()}
+  ctx.setLineDash([]);
+  ctx.font='italic 11px "Cormorant Garamond",serif';ctx.fillStyle='rgba(216,192,143,.28)';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let h=0;h<24;h+=2){const a=h/24*6.283-Math.PI/2,c=Math.cos(a),sn=Math.sin(a);
+    ctx.beginPath();ctx.moveTo(ox+c*300*1.3*Z,oy+sn*300*Z);ctx.lineTo(ox+c*1500*1.3*Z,oy+sn*1500*Z);ctx.stroke();
+    ctx.fillText(h+'h',ox+c*1560*1.3*Z,oy+sn*1560*Z)}
+}
+function toRoman(n){if(!n)return'0';let s='';for(const[v,k]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=k;n-=v}return s}
+function hud(){
+  const ra=((Math.atan2(cam.y,cam.x/1.3)/6.283*24)+30)%24,dec=90-Math.min(180,Math.hypot(cam.x/1.3,cam.y)/1500*90);
+  $('coord').innerHTML=`<b>RA</b> ${String(ra|0).padStart(2,'0')}h ${String((ra%1*60)|0).padStart(2,'0')}m &nbsp; <b>DEC</b> ${dec>=0?'+':'−'}${Math.abs(dec).toFixed(1)}° &nbsp; <b>×</b>${cam.z.toFixed(2)}`;
+}
+function pick(px,py){let best=null,bd=24;for(const n of notes){const[x,y]=w2s(n.x,n.y),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=n}}return best}
 
 /* ---------- input ---------- */
 const ptr=new Map();let moved=0,pinch=0;
@@ -239,52 +346,52 @@ cv.addEventListener('pointermove',e=>{
   if(!ptr.has(e.pointerId)){hover=pick(e.clientX,e.clientY);cv.classList.toggle('hover',!!hover);return}
   const p=ptr.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>4){tgt.on=false;cv.classList.add('drag');cam.x-=dx/cam.z;cam.y-=dy/cam.z}}
-  else if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=99;
-    zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/(pinch||d));pinch=d}});
+  else if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=99;zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/(pinch||d));pinch=d}});
 const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);cv.classList.remove('drag');
   if(e.type==='pointerup'&&moved<=4&&!ptr.size){const n=pick(e.clientX,e.clientY);n?openNote(n):closePanel()}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!ptr.size)hover=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 function zoomAt(px,py,f){tgt.on=false;const[wx,wy]=s2w(px,py);cam.z=clampZ(cam.z*f);cam.x=wx-(px-W/2)/cam.z;cam.y=wy-(py-H/2)/cam.z}
-function flyTo(x,y,z){tgt.on=true;tgt.z=clampZ(z);const pan=panelSide();tgt.x=x+pan[0]/tgt.z;tgt.y=y+pan[1]/tgt.z}
-function panelSide(){ // keep the focused star out from under the open panel
-  if(!panel.classList.contains('open'))return[0,0];return W<=640?[0,H*.33]:[200,0]}
+function flyTo(x,y,z){tgt.on=true;tgt.z=clampZ(z);const[px,py]=W<=760?[0,H*.36]:[220,0];tgt.x=x+px/tgt.z;tgt.y=y+py/tgt.z} // keep the star clear of the panel
 
 /* ---------- UI ---------- */
-const $=id=>document.getElementById(id),panel=$('panel'),nav=$('nav');
-let curCat=null;
-nav.innerHTML=CATS.map(c=>`<button class="chip" data-c="${c.id}" style="--c:${c.color}"><i></i>${c.name}</button>`).join('');
-nav.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;curCat=b.dataset.c;
-  nav.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));const c=catOf(curCat);closePanel();tgt.on=true;tgt.x=c.x;tgt.y=c.y;tgt.z=clampZ(Math.min(W,H)/720)};
-$('home').onclick=()=>{curCat=null;nav.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));closePanel();fitAll()};
+const panel=$('panel'),nav=$('nav');let curCat=null;
+nav.innerHTML=CATS.map(c=>`<button data-c="${c.id}" style="--c:${c.color}">${c.name}</button>`).join('');
+nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;curCat=b.dataset.c;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  const c=catOf(curCat);closePanel();tgt.on=true;tgt.x=c.x;tgt.y=c.y-40;tgt.z=clampZ(Math.min(W,H)/640)};
+$('home').onclick=()=>{curCat=null;nav.querySelectorAll('button').forEach(x=>x.classList.remove('on'));closePanel();fitAll()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=t=>new Date(t).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+const cnDate=t=>new Date(t).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
 
 function openNote(n){
   sel=n;const c=catOf(n.cat);
-  const rel=notes.filter(m=>m!==n&&(m.cat===n.cat||m.tags.some(t=>n.tags.includes(t)))).slice(0,8);
-  panel.innerHTML=`<button class="x" data-a="close">×</button>
-    <div class="meta"><span class="chip" style="--c:${c.color};cursor:default"><i></i>${c.name}</span>${fmt(n.t)}</div>
+  const near=notes.filter(m=>m!==n&&(m.cat===n.cat||m.tags.some(t=>n.tags.includes(t)))).slice(0,8);
+  panel.style.setProperty('--c',c.color);
+  panel.innerHTML=`<button class="x" data-a="close" aria-label="关闭">×</button>
+    <div class="kicker"><i></i><span>${c.name}</span>${c.lat} · ${cnDate(n.t)}</div>
     <h2>${esc(n.title)}</h2>
-    ${n.tags.length?`<div class="tags">${n.tags.map(t=>`<span class="tag" data-tag="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`:''}
+    ${n.tags.length?`<div class="tags">${n.tags.map(t=>`<span class="tag" data-tag="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`:'<div></div>'}
+    <div class="rule"></div>
     <div class="body"></div>
-    ${rel.length?`<div class="rel">相邻的星：<br>${rel.map(m=>`<a data-id="${m.id}">✦ ${esc(clip(m.title,14))}</a>`).join('')}</div>`:''}
-    <div class="row"><button class="btn danger" data-a="del">删除</button><button class="btn" data-a="edit">编辑</button></div>`;
+    ${near.length?`<div class="near">邻近的星<div>${near.map(m=>`<a data-id="${m.id}">${esc(clip(m.title,12))}</a>`).join('')}</div></div>`:'<div></div>'}
+    <div class="actions"><button class="btn ghost warn" data-a="del">熄灭</button><button class="btn" data-a="edit">编辑</button></div>`;
   panel.querySelector('.body').textContent=n.content||'（空）';
-  panel.classList.add('open');flyTo(n.x,n.y,Math.max(cam.z,1.3));
+  reveal();flyTo(n.x,n.y,Math.max(cam.z,1.4));
 }
 function editNote(n){
-  const isNew=!n;n=n||{cat:curCat||(sel&&sel.cat)||CATS[0].id,title:'',content:'',tags:[]};
-  panel.innerHTML=`<button class="x" data-a="close">×</button>
+  const isNew=!n;n=n||{cat:curCat||sel?.cat||CATS[0].id,title:'',content:'',tags:[]};
+  panel.style.setProperty('--c',catOf(n.cat).color);
+  panel.innerHTML=`<button class="x" data-a="close" aria-label="关闭">×</button>
+    <div class="kicker"><i></i><span>${isNew?'点亮一颗新星':'编辑'}</span></div>
     <form>
-      <h2>${isNew?'点亮一颗新星':'编辑'}</h2>
-      <label>标题<input name="title" required maxlength="80" value="${esc(n.title)}"></label>
-      <label>星座<select name="cat">${CATS.map(c=>`<option value="${c.id}"${c.id===n.cat?' selected':''}>${c.name}</option>`).join('')}</select></label>
-      <label>标签（逗号或空格分隔）<input name="tags" value="${esc(n.tags.join(', '))}"></label>
-      <label style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0">内容<textarea name="content">${esc(n.content)}</textarea></label>
-      <div class="row"><button type="button" class="btn" data-a="${isNew?'close':'view'}">取消</button><button class="btn primary">保存</button></div>
+      <label class="field" style="margin-top:18px"><span>标题</span><input class="title" name="title" required maxlength="80" value="${esc(n.title)}"></label>
+      <div class="field"><span>星座</span><div class="cats">${CATS.map(c=>`<label style="--c:${c.color}"><input type="radio" name="cat" value="${c.id}"${c.id===n.cat?' checked':''}><b>${c.name}</b></label>`).join('')}</div></div>
+      <label class="field"><span>标签 · 逗号或空格分隔</span><input name="tags" value="${esc(n.tags.join(' '))}"></label>
+      <label class="field grow"><span>内容</span><textarea name="content">${esc(n.content)}</textarea></label>
+      <div class="actions"><button type="button" class="btn ghost" data-a="${isNew?'close':'view'}">取消</button><button class="btn">${isNew?'点亮':'保存'}</button></div>
     </form>`;
-  panel.classList.add('open');panel.querySelector('[name=title]').focus();
+  reveal();panel.querySelector('[name=title]').focus({preventScroll:true});
   panel.querySelector('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
     const d={title:f.get('title').trim(),cat:f.get('cat'),content:f.get('content'),tags:f.get('tags').split(/[,，\s]+/).filter(Boolean)};
     if(!d.title)return;
@@ -292,24 +399,28 @@ function editNote(n){
     else{const moveCat=n.cat!==d.cat;Object.assign(n,d);if(moveCat)place(n,notes.filter(m=>m!==n))}
     save();rebuild();openNote(n)};
 }
+function reveal(){ // replay the staggered fade on every content swap
+  if(!panel.classList.contains('open')){requestAnimationFrame(()=>panel.classList.add('open'));return}
+  panel.classList.remove('open');void panel.offsetWidth;panel.style.transition='none';panel.classList.add('open');void panel.offsetWidth;panel.style.transition='';
+}
 function closePanel(){panel.classList.remove('open');sel=null}
 panel.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a,id=e.target.closest('[data-id]')?.dataset.id,tag=e.target.closest('[data-tag]')?.dataset.tag;
   if(a==='close')closePanel();
   else if(a==='edit')editNote(sel);
   else if(a==='view')openNote(sel);
-  else if(a==='del'&&confirm(`确定让「${sel.title}」这颗星熄灭吗？`)){notes=notes.filter(m=>m!==sel);save();rebuild();closePanel()}
+  else if(a==='del'&&confirm(`让「${sel.title}」这颗星熄灭吗？此操作无法撤销。`)){notes=notes.filter(m=>m!==sel);save();rebuild();closePanel()}
   else if(id)openNote(notes.find(m=>m.id===id));
-  else if(tag){$('q').value='#'+tag;search()}};
+  else if(tag){q.value='#'+tag;search()}};
+panel.onchange=e=>{if(e.target.name==='cat')panel.style.setProperty('--c',catOf(e.target.value).color)};
 $('add').onclick=()=>{sel=null;editNote(null)};
 
 const q=$('q');
-function search(){const v=q.value.trim().toLowerCase();
-  if(!v){match=null;return}
+function search(){const v=q.value.trim().toLowerCase();if(!v){match=null;return}
   const tag=v.startsWith('#')?v.slice(1):null;
   match=new Set(notes.filter(n=>tag?n.tags.some(t=>t.toLowerCase()===tag):(n.title+'\n'+n.content+'\n'+n.tags.join(' ')).toLowerCase().includes(v)))}
 q.oninput=search;
-q.onkeydown=e=>{if(e.key==='Enter'&&match&&match.size)openNote([...match][0]);if(e.key==='Escape'){q.value='';search();q.blur()}};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement.tagName==='BODY')closePanel()});
+q.onkeydown=e=>{if(e.key==='Enter'&&match?.size)openNote([...match][0]);if(e.key==='Escape'){q.value='';search();q.blur()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))closePanel()});
 
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,1)],{type:'application/json'}));
   a.download=`宁静空间备份-${new Date().toISOString().slice(0,10)}.json`;a.click()};
@@ -317,12 +428,12 @@ $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());
     if(!Array.isArray(d)||!d.every(n=>n&&typeof n.title==='string'&&typeof n.x==='number'&&typeof n.y==='number'))throw 0;
-    if(!confirm(`导入 ${d.length} 颗星并替换当前全部内容？`))return;
+    if(!confirm(`导入 ${d.length} 颗星，并替换当前全部内容？`))return;
     notes=d.map(n=>({id:String(n.id||uid()),cat:catOf(n.cat).id,title:n.title,content:String(n.content||''),tags:Array.isArray(n.tags)?n.tags.map(String):[],t:+n.t||Date.now(),x:n.x,y:n.y}));
     save();rebuild();closePanel();fitAll()}catch(_){alert('文件格式不对，无法导入。')}};
 
-addEventListener('resize',resize);
-resize();rebuild();save();fitAll();Object.assign(cam,tgt);cam.z*=.6;tgt.on=true; // gentle zoom-in on load
+addEventListener('resize',()=>{resize();if(!sel)fitAll()});
+resize();rebuild();save();fitAll();Object.assign(cam,{x:tgt.x,y:tgt.y-120,z:tgt.z*.55});tgt.on=true; // drift in on load
 requestAnimationFrame(frame);
 </script>
 </body>
