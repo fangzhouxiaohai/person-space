@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的宁静空间</title>
+<style>
+:root{--glass:rgba(12,18,40,.72);--line:rgba(150,180,255,.16);--text:#e8ecff;--dim:#8f9bc4;--accent:#8fb4ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040b;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+canvas{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
+canvas.drag{cursor:grabbing}canvas.hover{cursor:pointer}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:14px 18px;pointer-events:none;z-index:2}
+header>*{pointer-events:auto}
+h1{margin:0 6px 0 0;font-size:19px;font-weight:400;letter-spacing:.32em;white-space:nowrap;cursor:pointer;
+  text-shadow:0 0 18px rgba(140,180,255,.7)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(10,16,36,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;font-size:13px;
+  transition:.2s}
+.chip:hover,.chip.on{border-color:var(--c,var(--accent));box-shadow:0 0 14px -2px var(--c,var(--accent))}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+#q{width:180px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(10,16,36,.55);outline:none}
+#q:focus{border-color:var(--accent)}
+.btn{white-space:nowrap;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,16,36,.55);cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,#3b5bdb,#7048e8);border-color:transparent}
+.btn.danger:hover{border-color:#ff6b8a;color:#ff9db0}
+footer{position:fixed;left:18px;bottom:14px;font-size:12px;color:var(--dim);pointer-events:none;letter-spacing:.05em}
+footer a{pointer-events:auto;color:var(--dim);cursor:pointer;text-decoration:underline dotted}
+#panel{position:fixed;top:70px;right:18px;bottom:18px;width:380px;max-width:calc(100vw - 32px);z-index:3;
+  background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 0 40px -10px rgba(100,140,255,.35);padding:22px;display:flex;flex-direction:column;gap:12px;
+  transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#panel.open{transform:none}
+#panel .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+#panel h2{margin:0;font-size:22px;font-weight:500;line-height:1.35;word-break:break-word}
+#panel .body{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.8;font-size:15px;color:#d6dcf5;
+  padding-right:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(143,180,255,.12);color:#b9cbff;cursor:pointer}
+.rel{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:10px}
+.rel a{display:inline-block;margin:4px 8px 0 0;color:#c8d4ff;cursor:pointer}
+.rel a:hover{text-decoration:underline}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:20px;color:var(--dim);cursor:pointer}
+form{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+form label{font-size:12px;color:var(--dim)}
+form input,form select,form textarea{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(4,8,22,.6);outline:none}
+form textarea{flex:1;min-height:120px;resize:none;line-height:1.7}
+form input:focus,form textarea:focus,form select:focus{border-color:var(--accent)}
+select option{background:#0b1230}
+@media (max-width:640px){
+  header{padding:10px 12px;gap:8px}
+  h1{font-size:16px}
+  .tools{margin-left:0;width:100%}
+  #q{flex:1;width:auto;min-width:0}
+  #panel{top:auto;left:16px;right:16px;width:auto;height:72vh;bottom:12px}
+  #panel{transform:translateY(calc(100% + 30px))}
+  footer{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header>
+  <h1 id="home" title="回到全景">我的宁静空间</h1>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <input id="q" placeholder="搜索星辰…  回车跳转" autocomplete="off">
+    <button class="btn primary" id="add">＋ 点亮新星</button>
+  </div>
+</header>
+<aside id="panel"></aside>
+<footer><span id="stat"></span> · 拖动漫游 · 滚轮/双指缩放 · 点击星星打开 ·
+  <a id="exp">导出备份</a> · <a id="imp">导入</a><input type="file" id="file" accept=".json" hidden></footer>
+
+<script>
+const CATS=[
+  {id:'read', name:'读书',  color:'#7fb2ff'},
+  {id:'music',name:'听歌',  color:'#c58bff'},
+  {id:'plan', name:'计划',  color:'#5ee0c2'},
+  {id:'memo', name:'备忘录',color:'#ffd27a'},
+  {id:'diary',name:'日记',  color:'#ff9db8'},
+  {id:'money',name:'记账',  color:'#a5e07a'},
+  {id:'work', name:'工作',  color:'#6fd3ff'},
+  {id:'idea', name:'灵感',  color:'#ffb07a'},
+];
+const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
+CATS.forEach((c,i)=>{const a=i/CATS.length*Math.PI*2-Math.PI/2, r=560; c.x=Math.cos(a)*r*1.3; c.y=Math.sin(a)*r});
+
+const SEED=[
+ ['read','《被讨厌的勇气》摘抄','所有的烦恼都来自人际关系。\n\n课题分离：分清什么是自己的课题，什么是别人的课题，不去干涉别人的课题，也不让别人干涉自己的。','心理,摘抄'],
+ ['read','生活最好的状态','生活最好的状态，是平静且有方向。\n不慌不忙，不急不躁，慢慢变好。','摘抄'],
+ ['read','书单 · 年内','- 《置身事内》\n- 《人类简史》\n- 《活着》\n- 《原则》\n- 《小王子》（重读）','书单'],
+ ['read','第一章读后感','开篇节奏很慢，但人物铺垫得很扎实。记住一句：你若盛开，清风自来。','读后感'],
+ ['music','深夜循环','适合写东西时听的歌单：\n- 钢琴轻音乐\n- Lo-fi beats\n- 雨声白噪音','歌单'],
+ ['music','今天单曲循环','一首老歌，副歌出来的那一刻突然很想家。','心情'],
+ ['music','想学的乐器','尤克里里 → 先学 C、Am、F、G 四个和弦。','爱好,计划'],
+ ['plan','本月目标','1. 每天阅读 30 分钟\n2. 每周运动 3 次\n3. 完成个人空间的搭建\n4. 早睡：23:30 前','月度'],
+ ['plan','年度愿望清单','- 一次长途旅行\n- 学会游泳\n- 读完 24 本书\n- 存下一笔应急金','年度'],
+ ['plan','周计划模板','周一：复盘上周 / 列本周重点\n周三：中期检查\n周五：整理笔记\n周日：休息，不做计划','模板'],
+ ['memo','待办提醒','- 采购生活用品\n- 交水电费\n- 给妈妈打电话','待办'],
+ ['memo','常用地址','快递收件地址、公司地址、家里 Wi-Fi 名称……（自己补充）','信息'],
+ ['memo','采购清单','牛奶、鸡蛋、燕麦、洗衣液、绿植营养液','待办,生活'],
+ ['diary','秋天的傍晚','下班路上的晚霞很好看，停下来拍了一张。原来慢下来，才看得见这些。','心情'],
+ ['diary','今日观察','楼下的猫又胖了。咖啡店换了新的手冲豆子，偏酸，不太喜欢。','日常'],
+ ['diary','小确幸','整理好了书桌，台灯一开，整个人都安静下来。','心情'],
+ ['money','十一月账单','房租 3000\n餐饮 1450\n交通 320\n书籍 180\n娱乐 260\n——\n合计 5210','月账'],
+ ['money','储蓄计划','每月工资到账先存 20%，剩下的再花。\n应急金目标：6 个月生活费。','理财'],
+ ['work','项目思路','个人空间 v2：\n- 星空可视化所有笔记\n- 按星座分类\n- 搜索与标签联动','项目'],
+ ['work','会议纪要模板','背景 / 结论 / 待办（负责人 + 截止时间）','模板'],
+ ['work','常用快捷键','Ctrl+Shift+P 命令面板\nCtrl+P 快速打开文件\nAlt+↑/↓ 移动行','效率'],
+ ['idea','灵感记录','把每一篇笔记做成一颗星，相关的连成星座——知识就是自己的夜空。','项目,灵感'],
+ ['idea','一句话','你若盛开，清风自来。','摘抄'],
+ ['idea','想写的文章','《一个人的周末仪式感》','写作'],
+];
+
+/* ---------- storage ---------- */
+const KEY='starspace.v1';
+let notes=load();
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(d)) return d}catch(e){}
+  const t0=Date.now(); const out=[];
+  SEED.forEach(([cat,title,content,tags],i)=>{const n={id:uid(),cat,title,content,tags:tags.split(','),t:t0-(SEED.length-i)*864e5};place(n,out);out.push(n)});
+  return out;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){alert('保存失败：浏览器存储不可用，请及时导出备份。')}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function place(n,list){ // best-of-N: farthest from neighbours, within the constellation's area
+  const c=catOf(n.cat),same=list.filter(m=>m.cat===n.cat); let best=null,bd=-1;
+  for(let k=0;k<24;k++){const a=Math.random()*Math.PI*2,r=40+Math.random()*170,x=c.x+Math.cos(a)*r*1.2,y=c.y+Math.sin(a)*r;
+    const d=same.reduce((m,o)=>Math.min(m,Math.hypot(o.x-x,o.y-y)),1e9); if(d>bd){bd=d;best=[x,y]}}
+  n.x=best[0];n.y=best[1];
+}
+let edges=[];
+function rebuild(){ // each star links to its nearest earlier star in the same constellation -> a tree
+  edges=[];
+  CATS.forEach(c=>{const s=notes.filter(n=>n.cat===c.id).sort((a,b)=>a.t-b.t);
+    s.forEach((n,i)=>{if(!i)return;let b=s[0],bd=1e9;for(let j=0;j<i;j++){const d=Math.hypot(s[j].x-n.x,s[j].y-n.y);if(d<bd){bd=d;b=s[j]}}edges.push([b,n,c.color])})});
+  document.getElementById('stat').textContent=`共 ${notes.length} 颗星 · ${CATS.length} 个星座`;
+  notes.forEach(n=>{n.r=2.2+Math.min(3.2,Math.sqrt((n.content||'').length)/7);n.ph=n.ph??Math.random()*6.28});
+}
+
+/* ---------- canvas ---------- */
+const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
+let W,H,dpr,bg;
+const cam={x:0,y:0,z:1},tgt={on:false,x:0,y:0,z:1};
+const dust=Array.from({length:900},()=>({x:Math.random(),y:Math.random(),r:Math.random()**3*1.6+.25,p:Math.random()*6.28,s:.5+Math.random()*2,d:.2+Math.random()*.8}));
+const sprites={};
+const cdust=CATS.flatMap(c=>Array.from({length:70},()=>{const a=Math.random()*6.28,r=Math.random()**.7*260;return{x:c.x+Math.cos(a)*r*1.2,y:c.y+Math.sin(a)*r,r:Math.random()*1.3+.3,p:Math.random()*6.28,c:c.color}}));
+function rgba(hex,a){const v=parseInt(hex.slice(1),16);return`rgba(${v>>16},${v>>8&255},${v&255},${a})`}
+function sprite(color){
+  if(sprites[color])return sprites[color];
+  const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),gr=g.createRadialGradient(48,48,0,48,48,48);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.08,'rgba(255,255,255,.95)');gr.addColorStop(.16,rgba(color,.8));
+  gr.addColorStop(.4,rgba(color,.18));gr.addColorStop(1,rgba(color,0));g.fillStyle=gr;g.fillRect(0,0,96,96);
+  return sprites[color]=c;
+}
+function resize(){
+  dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext('2d');
+  const l=g.createLinearGradient(0,0,0,H);l.addColorStop(0,'#030614');l.addColorStop(.6,'#060a22');l.addColorStop(1,'#0a0a24');
+  g.fillStyle=l;g.fillRect(0,0,W,H);
+  [[.2,.75,'#5b2a9e',.22],[.85,.25,'#1f4fa8',.2],[.6,.95,'#0f6b78',.14]].forEach(([x,y,c,a])=>{
+    const r=Math.max(W,H)*.6,gr=g.createRadialGradient(x*W,y*H,0,x*W,y*H,r);gr.addColorStop(0,rgba(c,a));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;g.fillRect(0,0,W,H)});
+}
+function fitAll(){ // frame every star + label, below the header
+  const xs=notes.map(n=>n.x).concat(CATS.map(c=>c.x)),ys=notes.map(n=>n.y).concat(CATS.map(c=>c.y-LBL));
+  const x0=Math.min(...xs)-60,x1=Math.max(...xs)+60,y0=Math.min(...ys)-40,y1=Math.max(...ys)+60,top=document.querySelector('header').offsetHeight;
+  tgt.on=true;tgt.z=clampZ(Math.min(W/(x1-x0),(H-top-30)/(y1-y0)));tgt.x=(x0+x1)/2;tgt.y=(y0+y1)/2-(top-30)/2/tgt.z}
+const LBL=230;
+const w2s=(x,y)=>[(x-cam.x)*cam.z+W/2,(y-cam.y)*cam.z+H/2];
+const s2w=(x,y)=>[(x-W/2)/cam.z+cam.x,(y-H/2)/cam.z+cam.y];
+const clampZ=z=>Math.max(.15,Math.min(4,z));
+
+let hover=null,sel=null,match=null,meteors=[];
+function frame(t){
+  if(tgt.on){for(const k of['x','y','z'])cam[k]+=(tgt[k]-cam[k])*.08;
+    if(Math.abs(tgt.x-cam.x)<.5&&Math.abs(tgt.y-cam.y)<.5&&Math.abs(tgt.z-cam.z)<.002)tgt.on=false}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(bg,0,0,W,H);
+  const s=t/1000;
+  // parallax dust
+  for(const d of dust){
+    let x=(d.x*W-cam.x*cam.z*d.d*.06)%W,y=(d.y*H-cam.y*cam.z*d.d*.06)%H;if(x<0)x+=W;if(y<0)y+=H;
+    ctx.globalAlpha=(.35+.65*(.5+.5*Math.sin(s*d.s+d.p)))*d.d;ctx.fillStyle='#dfe6ff';
+    ctx.fillRect(x,y,d.r,d.r)}
+  ctx.globalAlpha=1;
+  // constellation nebulae
+  ctx.globalCompositeOperation='lighter';
+  for(const c of CATS){const[x,y]=w2s(c.x,c.y),r=300*cam.z;if(x<-r||y<-r||x>W+r||y>H+r)continue;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c.color,.13));g.addColorStop(1,rgba(c.color,0));
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+  for(const d of cdust){const[x,y]=w2s(d.x,d.y);if(x<0||y<0||x>W||y>H)continue;ctx.globalAlpha=.25+.35*(.5+.5*Math.sin(s*1.3+d.p));
+    ctx.fillStyle=d.c;ctx.fillRect(x,y,d.r*Math.max(.8,cam.z),d.r*Math.max(.8,cam.z))}
+  ctx.globalAlpha=1;
+  // meteors
+  if(Math.random()<.006)meteors.push({x:Math.random()*W,y:Math.random()*H*.5,vx:-6-Math.random()*4,vy:3+Math.random()*2,l:1});
+  meteors=meteors.filter(m=>(m.l-=.012)>0);
+  for(const m of meteors){m.x+=m.vx;m.y+=m.vy;const g=ctx.createLinearGradient(m.x,m.y,m.x-m.vx*14,m.y-m.vy*14);
+    g.addColorStop(0,`rgba(255,255,255,${m.l})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.strokeStyle=g;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx*14,m.y-m.vy*14);ctx.stroke()}
+  // lines
+  ctx.lineWidth=1;
+  for(const[a,b,col]of edges){const[x1,y1]=w2s(a.x,a.y),[x2,y2]=w2s(b.x,b.y);
+    const lit=(sel&&(sel===a||sel===b))||(hover&&(hover===a||hover===b));
+    ctx.strokeStyle=rgba(col,match?.06:lit?.75:.28);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+  // stars
+  for(const n of notes){const[x,y]=w2s(n.x,n.y);if(x<-60||y<-60||x>W+60||y>H+60)continue;
+    const c=catOf(n.cat),on=!match||match.has(n),tw=.82+.18*Math.sin(s*1.6+n.ph);
+    let r=n.r*Math.max(.7,Math.sqrt(cam.z))*tw*10*(n===hover||n===sel?1.5:1)*(match&&on?1.4:1);
+    ctx.globalAlpha=on?1:.12;ctx.drawImage(sprite(c.color),x-r,y-r,2*r,2*r);
+    if(n===sel){ctx.strokeStyle=rgba(c.color,.6+.4*Math.sin(s*3));ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r*.55+4,0,7);ctx.stroke()}
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  // labels
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const c of CATS){const[x,y]=w2s(c.x,c.y-LBL);ctx.font='500 15px "PingFang SC","Noto Sans SC",sans-serif';
+    ctx.fillStyle=rgba(c.color,.85);ctx.shadowColor=c.color;ctx.shadowBlur=12;ctx.fillText(spaced(c.name),x,y);ctx.shadowBlur=0}
+  ctx.font='12px "PingFang SC","Noto Sans SC",sans-serif';
+  for(const n of notes){const show=n===hover||n===sel||(match?match.has(n):cam.z>.85);if(!show)continue;
+    const[x,y]=w2s(n.x,n.y);ctx.fillStyle=n===hover||n===sel?'#fff':'rgba(220,228,255,.7)';ctx.fillText(clip(n.title,16),x,y+n.r*Math.max(.7,Math.sqrt(cam.z))*5+14)}
+  requestAnimationFrame(frame);
+}
+const spaced=s=>s.split('').join(' ');
+const clip=(s,k)=>s.length>k?s.slice(0,k)+'…':s;
+function pick(px,py){let best=null,bd=22;for(const n of notes){const[x,y]=w2s(n.x,n.y),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=n}}return best}
+
+/* ---------- input ---------- */
+const ptr=new Map();let moved=0,pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
+  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointermove',e=>{
+  if(!ptr.has(e.pointerId)){hover=pick(e.clientX,e.clientY);cv.classList.toggle('hover',!!hover);return}
+  const p=ptr.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>4){tgt.on=false;cv.classList.add('drag');cam.x-=dx/cam.z;cam.y-=dy/cam.z}}
+  else if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=99;
+    zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/(pinch||d));pinch=d}});
+const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);cv.classList.remove('drag');
+  if(e.type==='pointerup'&&moved<=4&&!ptr.size){const n=pick(e.clientX,e.clientY);n?openNote(n):closePanel()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
+function zoomAt(px,py,f){tgt.on=false;const[wx,wy]=s2w(px,py);cam.z=clampZ(cam.z*f);cam.x=wx-(px-W/2)/cam.z;cam.y=wy-(py-H/2)/cam.z}
+function flyTo(x,y,z){tgt.on=true;tgt.z=clampZ(z);const pan=panelSide();tgt.x=x+pan[0]/tgt.z;tgt.y=y+pan[1]/tgt.z}
+function panelSide(){ // keep the focused star out from under the open panel
+  if(!panel.classList.contains('open'))return[0,0];return W<=640?[0,H*.33]:[200,0]}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id),panel=$('panel'),nav=$('nav');
+let curCat=null;
+nav.innerHTML=CATS.map(c=>`<button class="chip" data-c="${c.id}" style="--c:${c.color}"><i></i>${c.name}</button>`).join('');
+nav.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;curCat=b.dataset.c;
+  nav.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));const c=catOf(curCat);closePanel();tgt.on=true;tgt.x=c.x;tgt.y=c.y;tgt.z=clampZ(Math.min(W,H)/720)};
+$('home').onclick=()=>{curCat=null;nav.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));closePanel();fitAll()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>new Date(t).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+
+function openNote(n){
+  sel=n;const c=catOf(n.cat);
+  const rel=notes.filter(m=>m!==n&&(m.cat===n.cat||m.tags.some(t=>n.tags.includes(t)))).slice(0,8);
+  panel.innerHTML=`<button class="x" data-a="close">×</button>
+    <div class="meta"><span class="chip" style="--c:${c.color};cursor:default"><i></i>${c.name}</span>${fmt(n.t)}</div>
+    <h2>${esc(n.title)}</h2>
+    ${n.tags.length?`<div class="tags">${n.tags.map(t=>`<span class="tag" data-tag="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`:''}
+    <div class="body"></div>
+    ${rel.length?`<div class="rel">相邻的星：<br>${rel.map(m=>`<a data-id="${m.id}">✦ ${esc(clip(m.title,14))}</a>`).join('')}</div>`:''}
+    <div class="row"><button class="btn danger" data-a="del">删除</button><button class="btn" data-a="edit">编辑</button></div>`;
+  panel.querySelector('.body').textContent=n.content||'（空）';
+  panel.classList.add('open');flyTo(n.x,n.y,Math.max(cam.z,1.3));
+}
+function editNote(n){
+  const isNew=!n;n=n||{cat:curCat||(sel&&sel.cat)||CATS[0].id,title:'',content:'',tags:[]};
+  panel.innerHTML=`<button class="x" data-a="close">×</button>
+    <form>
+      <h2>${isNew?'点亮一颗新星':'编辑'}</h2>
+      <label>标题<input name="title" required maxlength="80" value="${esc(n.title)}"></label>
+      <label>星座<select name="cat">${CATS.map(c=>`<option value="${c.id}"${c.id===n.cat?' selected':''}>${c.name}</option>`).join('')}</select></label>
+      <label>标签（逗号或空格分隔）<input name="tags" value="${esc(n.tags.join(', '))}"></label>
+      <label style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0">内容<textarea name="content">${esc(n.content)}</textarea></label>
+      <div class="row"><button type="button" class="btn" data-a="${isNew?'close':'view'}">取消</button><button class="btn primary">保存</button></div>
+    </form>`;
+  panel.classList.add('open');panel.querySelector('[name=title]').focus();
+  panel.querySelector('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const d={title:f.get('title').trim(),cat:f.get('cat'),content:f.get('content'),tags:f.get('tags').split(/[,，\s]+/).filter(Boolean)};
+    if(!d.title)return;
+    if(isNew){n={id:uid(),t:Date.now(),...d};place(n,notes);notes.push(n)}
+    else{const moveCat=n.cat!==d.cat;Object.assign(n,d);if(moveCat)place(n,notes.filter(m=>m!==n))}
+    save();rebuild();openNote(n)};
+}
+function closePanel(){panel.classList.remove('open');sel=null}
+panel.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a,id=e.target.closest('[data-id]')?.dataset.id,tag=e.target.closest('[data-tag]')?.dataset.tag;
+  if(a==='close')closePanel();
+  else if(a==='edit')editNote(sel);
+  else if(a==='view')openNote(sel);
+  else if(a==='del'&&confirm(`确定让「${sel.title}」这颗星熄灭吗？`)){notes=notes.filter(m=>m!==sel);save();rebuild();closePanel()}
+  else if(id)openNote(notes.find(m=>m.id===id));
+  else if(tag){$('q').value='#'+tag;search()}};
+$('add').onclick=()=>{sel=null;editNote(null)};
+
+const q=$('q');
+function search(){const v=q.value.trim().toLowerCase();
+  if(!v){match=null;return}
+  const tag=v.startsWith('#')?v.slice(1):null;
+  match=new Set(notes.filter(n=>tag?n.tags.some(t=>t.toLowerCase()===tag):(n.title+'\n'+n.content+'\n'+n.tags.join(' ')).toLowerCase().includes(v)))}
+q.oninput=search;
+q.onkeydown=e=>{if(e.key==='Enter'&&match&&match.size)openNote([...match][0]);if(e.key==='Escape'){q.value='';search();q.blur()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement.tagName==='BODY')closePanel()});
+
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,1)],{type:'application/json'}));
+  a.download=`宁静空间备份-${new Date().toISOString().slice(0,10)}.json`;a.click()};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());
+    if(!Array.isArray(d)||!d.every(n=>n&&typeof n.title==='string'&&typeof n.x==='number'&&typeof n.y==='number'))throw 0;
+    if(!confirm(`导入 ${d.length} 颗星并替换当前全部内容？`))return;
+    notes=d.map(n=>({id:String(n.id||uid()),cat:catOf(n.cat).id,title:n.title,content:String(n.content||''),tags:Array.isArray(n.tags)?n.tags.map(String):[],t:+n.t||Date.now(),x:n.x,y:n.y}));
+    save();rebuild();closePanel();fitAll()}catch(_){alert('文件格式不对，无法导入。')}};
+
+addEventListener('resize',resize);
+resize();rebuild();save();fitAll();Object.assign(cam,tgt);cam.z*=.6;tgt.on=true; // gentle zoom-in on load
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
